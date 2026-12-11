@@ -17,8 +17,9 @@
   --day: rgba(255, 255, 255, 0.8);
   --weekend: #ECE8E1;
 
-  /* Merkityt päivät: vain teksti ja harmaat pisteet, jotta värit jäävät omille merkinnöille */
+  /* Merkityt päivät: pyhäpäivillä punainen piste, muilla harmaat */
   --holiday: #2E2C29;
+  --holiday-dot: #C24A3E;
   --flag: #9A948A;
   --theme: #B3AEA5;
   --today: #3F3D3A;
@@ -156,10 +157,9 @@ button {
   height: 0.65em;
   border-radius: 50%;
 }
-.mark-holiday { background: var(--holiday); }
+.mark-holiday { background: var(--holiday-dot); }
 .mark-flag { background: var(--flag); }
 .mark-theme { border: 1.5px solid var(--theme); }
-.legend-holiday { color: var(--holiday); font-weight: 700; }
 
 .pill-btn {
   padding: clamp(5px, 0.8vh, 8px) clamp(10px, 1.6vw, 16px);
@@ -358,6 +358,7 @@ button {
   height: clamp(3px, 0.45vw, 5px);
   border-radius: 50%;
 }
+.dot.holiday { background: var(--holiday-dot); }
 .dot.flag { background: var(--flag); }
 .dot.theme { box-shadow: inset 0 0 0 1px var(--theme); }
 

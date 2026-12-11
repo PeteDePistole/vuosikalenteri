@@ -21,7 +21,7 @@
   var LABEL_MIN_DAYS = 3;
   // Arvio, montako nimen merkkiä mahtuu yhden päivän levyiseen tilaan
   var CHARS_PER_DAY = 4;
-  var DOT_TYPES = { flag: true, theme: true };
+  var DOT_TYPES = ['holiday', 'flag', 'theme'];
 
   function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
 
@@ -120,13 +120,11 @@
       var items = special[key];
       if (items) {
         var dots = el('span', 'dots');
-        var seen = {};
-        items.forEach(function (it) {
-          cell.classList.add(it.type);
-          if (DOT_TYPES[it.type] && !seen[it.type]) {
-            seen[it.type] = true;
-            dots.appendChild(el('span', 'dot ' + it.type));
-          }
+        var types = items.map(function (it) { return it.type; });
+        types.forEach(function (t) { cell.classList.add(t); });
+        // Pisteet aina samassa järjestyksessä: pyhäpäivä, liputus, teema
+        DOT_TYPES.forEach(function (t) {
+          if (types.indexOf(t) !== -1) dots.appendChild(el('span', 'dot ' + t));
         });
         if (dots.childNodes.length) cell.appendChild(dots);
       }
