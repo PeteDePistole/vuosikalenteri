@@ -5,19 +5,21 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 ## Ominaisuudet
 
 - Koko vuosi yhdellä näytöllä: kuukaudet riveinä, päivät 1–31 sarakkeina
-- Vuodenaikojen mukaan liukuvat murretut pastellisävyt
-- Suomalaiset pyhäpäivät, liputuspäivät ja teemapäivät (liikkuvat juhlat lasketaan automaattisesti)
+- Murretut pastellisävyt neutraalilla luonnonvalkoisella pohjalla
+- Suomalaiset pyhäpäivät (punainen piste, myös juhannus- ja jouluaatto), liputuspäivät ja teemapäivät; liikkuvat juhlat lasketaan automaattisesti
 - ISO-viikkonumerot, kuluvan päivän korostus ja vuoden edistyminen
 - Päivän tiedot napauttamalla
 - Omat merkinnät: vedä sormella päivien yli lisätäksesi jakson, tai napauta päivää ja valitse "Lisää merkintä"
-- Merkintätyypit (loma, matka, vanhempainvapaa, treeni, työ, juhla, muu) yhtenäisellä värikartalla ja kolmella sävyllä
+- Merkintätyypit (loma, matka, vanhempainvapaa, treeni, työ, juhla, muu) yhtenäisellä värikartalla ja kolmella sävyllä; tyypin värin voi vaihtaa kymmenestä vaihtoehdosta
+- Päällekkäiset merkinnät viistoraitoina, kaikkien nimet näkyvissä
+- Kuukausinäkymä: napauta kuukauden nimeä. Viikot riveinä, merkinnät koko nimellä ja sivupaneelissa kuukauden merkinnät ja merkkipäivät. Nuolet vaihtavat kuukautta, "Vuosi" tai Esc palaa vuosinäkymään
 - Tiedot tallentuvat vain laitteelle
 
 ## Kehitysvaiheet
 
 1. Vuosinäkymä ✅
 2. Merkinnät (päivät ja jaksot, värit) ✅
-3. Kuukauden tarkennus ja vuoden vaihto
+3. Kuukauden tarkennus ja vuoden vaihto ✅
 4. Tavoitteet: määrälliset ja kertaluontoiset
 5. Tavoitteet: välietapit ja toistuvat tavat
 6. Varmuuskopiointi ja julkaisu GitHub Pagesiin
@@ -41,6 +43,7 @@ css/styles.css        ulkoasu ja värit
 js/finnish-days.js    pyhä-, liputus- ja teemapäivät, viikkonumerot
 js/palette.js         merkintätyypit ja värikartta
 js/calendar.js        vuosinäkymän piirto
+js/month.js           kuukausinäkymän piirto
 js/store.js           merkintöjen tallennus laitteelle
 js/editor.js          merkinnän muokkausikkuna
 js/app.js             tila ja tapahtumat

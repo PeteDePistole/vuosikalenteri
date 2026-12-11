@@ -16,7 +16,12 @@
     theme: 'Teemapäivä'
   };
 
+  var Month = window.MonthCalendar;
+
+  var view = document.getElementById('calendarView');
   var grid = document.getElementById('yearGrid');
+  var monthHost = document.getElementById('monthView');
+  var backBtn = document.getElementById('backToYear');
   var yearTitle = document.getElementById('yearTitle');
   var popover = document.getElementById('dayPopover');
   var progress = document.getElementById('yearProgress');
@@ -25,6 +30,7 @@
   var savedYear = parseInt(localStorage.getItem('vk.year'), 10);
   var state = {
     year: savedYear >= 1900 && savedYear <= 2200 ? savedYear : today.getFullYear(),
+    month: null, // null = vuosinäkymä, 0–11 = kuukausinäkymä
     special: {},
     byDay: {},
     selected: null
@@ -71,14 +77,48 @@
 
   function render() {
     closePopover();
-    yearTitle.textContent = state.year;
     var entries = Store.all();
     if (DEMO) entries = entries.concat(demoEntries(state.year));
-    var result = Cal.render(grid, state.year, today, entries);
-    state.special = result.special;
-    state.byDay = result.byDay;
+    var inMonth = state.month !== null;
+
+    if (inMonth) {
+      state.special = FD.getSpecialDays(state.year);
+      state.byDay = Cal.indexEntries(entries, state.year);
+      Month.render(monthHost, state.year, state.month, today, state.special, state.byDay);
+      yearTitle.textContent = Month.monthName(state.month) + ' ' + state.year;
+    } else {
+      var result = Cal.render(grid, state.year, today, entries);
+      state.special = result.special;
+      state.byDay = result.byDay;
+      yearTitle.textContent = state.year;
+    }
+    grid.hidden = inMonth;
+    monthHost.hidden = !inMonth;
+    backBtn.hidden = !inMonth;
+    yearTitle.classList.toggle('is-month', inMonth);
+    document.getElementById('prevYear').setAttribute('aria-label', inMonth ? 'Edellinen kuukausi' : 'Edellinen vuosi');
+    document.getElementById('nextYear').setAttribute('aria-label', inMonth ? 'Seuraava kuukausi' : 'Seuraava vuosi');
     localStorage.setItem('vk.year', String(state.year));
     updateProgress();
+  }
+
+  function openMonth(m) {
+    state.month = m;
+    render();
+  }
+
+  function closeMonth() {
+    state.month = null;
+    render();
+  }
+
+  // Edellinen/seuraava: vuosinäkymässä vuosi, kuukausinäkymässä kuukausi
+  function step(dir) {
+    if (state.month === null) { setYear(state.year + dir); return; }
+    var m = state.month + dir;
+    state.year += Math.floor(m / 12);
+    state.month = ((m % 12) + 12) % 12;
+    render();
   }
 
   function updateProgress() {
@@ -178,12 +218,18 @@
 
   // ---------- Tapahtumat ----------
 
-  document.getElementById('prevYear').addEventListener('click', function () { setYear(state.year - 1); });
-  document.getElementById('nextYear').addEventListener('click', function () { setYear(state.year + 1); });
+  document.getElementById('prevYear').addEventListener('click', function () { step(-1); });
+  document.getElementById('nextYear').addEventListener('click', function () { step(1); });
+  backBtn.addEventListener('click', closeMonth);
 
   document.getElementById('todayBtn').addEventListener('click', function () {
-    if (state.year !== today.getFullYear()) setYear(today.getFullYear());
-    var cell = grid.querySelector('.day.today');
+    var needsMonth = state.month !== null && state.month !== today.getMonth();
+    if (state.year !== today.getFullYear() || needsMonth) {
+      state.year = today.getFullYear();
+      if (state.month !== null) state.month = today.getMonth();
+      render();
+    }
+    var cell = view.querySelector('.today[data-date]');
     if (cell) {
       cell.classList.remove('flash');
       void cell.offsetWidth; // käynnistää animaation uudelleen
@@ -191,10 +237,18 @@
     }
   });
 
-  grid.addEventListener('click', function (e) {
+  view.addEventListener('click', function (e) {
     if (drag.suppressClick) { drag.suppressClick = false; return; }
-    var cell = e.target.closest('.day');
-    if (!cell || cell.classList.contains('empty')) return;
+    var label = e.target.closest('.month-label');
+    if (label) { openMonth(+label.dataset.month); return; }
+    var item = e.target.closest('[data-entry-id]');
+    if (item) {
+      var entry = Store.get(item.dataset.entryId);
+      if (entry) openEditor(entry);
+      return;
+    }
+    var cell = e.target.closest('[data-date]');
+    if (!cell) return;
     if (state.selected === cell) closePopover();
     else openPopover(cell);
   });
@@ -206,8 +260,11 @@
     Editor.open(entry, {
       onSave: function (e) {
         var saved = Store.save(e);
-        var y = parseKey(saved.start).getFullYear();
-        if (y !== state.year && parseKey(saved.end).getFullYear() !== state.year) state.year = y;
+        var s = parseKey(saved.start);
+        if (s.getFullYear() !== state.year && parseKey(saved.end).getFullYear() !== state.year) {
+          state.year = s.getFullYear();
+          if (state.month !== null) state.month = s.getMonth();
+        }
         render();
       },
       onDelete: function (id) {
@@ -233,32 +290,32 @@
 
   function cellAt(x, y) {
     var node = document.elementFromPoint(x, y);
-    var cell = node && node.closest ? node.closest('.day') : null;
-    return cell && !cell.classList.contains('empty') && grid.contains(cell) ? cell : null;
+    var cell = node && node.closest ? node.closest('[data-date]') : null;
+    return cell && view.contains(cell) ? cell : null;
   }
 
   function paintRange() {
     var a = drag.startKey, b = drag.endKey;
     if (a > b) { var t = a; a = b; b = t; }
-    grid.querySelectorAll('.day[data-date]').forEach(function (c) {
+    view.querySelectorAll('[data-date]').forEach(function (c) {
       var k = c.dataset.date;
       c.classList.toggle('in-range', drag.active && k >= a && k <= b);
     });
   }
 
   function clearRange() {
-    grid.querySelectorAll('.day.in-range').forEach(function (c) { c.classList.remove('in-range'); });
+    view.querySelectorAll('.in-range').forEach(function (c) { c.classList.remove('in-range'); });
   }
 
-  grid.addEventListener('pointerdown', function (e) {
-    var cell = e.target.closest('.day');
-    if (!cell || cell.classList.contains('empty') || e.button > 0) return;
+  view.addEventListener('pointerdown', function (e) {
+    var cell = e.target.closest('[data-date]');
+    if (!cell || e.button > 0) return;
     drag.startKey = drag.endKey = cell.dataset.date;
     drag.active = false;
     drag.pointerId = e.pointerId;
   });
 
-  grid.addEventListener('pointermove', function (e) {
+  view.addEventListener('pointermove', function (e) {
     if (drag.pointerId !== e.pointerId || !drag.startKey) return;
     var cell = cellAt(e.clientX, e.clientY);
     if (!cell) return;
@@ -267,9 +324,9 @@
     if (!drag.active) {
       drag.active = true;
       closePopover();
-      try { grid.setPointerCapture(e.pointerId); } catch (err) { /* ei tuettu */ }
+      try { view.setPointerCapture(e.pointerId); } catch (err) { /* ei tuettu */ }
     }
-    if (key !== drag.endKey || !grid.querySelector('.in-range')) {
+    if (key !== drag.endKey || !view.querySelector('.in-range')) {
       drag.endKey = key;
       paintRange();
     }
@@ -291,20 +348,24 @@
     clearRange();
   }
 
-  grid.addEventListener('pointerup', endDrag);
-  grid.addEventListener('pointercancel', endDrag);
+  view.addEventListener('pointerup', endDrag);
+  view.addEventListener('pointercancel', endDrag);
 
   document.addEventListener('pointerdown', function (e) {
     if (popover.hidden) return;
-    if (popover.contains(e.target) || e.target.closest('.day')) return;
+    if (popover.contains(e.target) || e.target.closest('[data-date]')) return;
     closePopover();
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closePopover();
+    if (Editor.isOpen()) return;
+    if (e.key === 'Escape') {
+      if (!popover.hidden) closePopover();
+      else if (state.month !== null) closeMonth();
+    }
     if (e.target.closest && e.target.closest('input, textarea')) return;
-    if (e.key === 'ArrowLeft' && e.altKey) setYear(state.year - 1);
-    if (e.key === 'ArrowRight' && e.altKey) setYear(state.year + 1);
+    if (e.key === 'ArrowLeft' && e.altKey) step(-1);
+    if (e.key === 'ArrowRight' && e.altKey) step(1);
   });
 
   window.addEventListener('resize', function () {

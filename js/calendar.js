@@ -87,7 +87,10 @@
   function renderMonth(year, m, today, special, byDay) {
     var row = el('div', 'month-row');
     if (today.getFullYear() === year && today.getMonth() === m) row.classList.add('is-current');
-    row.appendChild(el('div', 'month-label', MONTHS[m]));
+    var label = el('button', 'month-label', MONTHS[m]);
+    label.dataset.month = String(m);
+    label.setAttribute('aria-label', 'Avaa kuukausi ' + MONTHS[m]);
+    row.appendChild(label);
 
     var dim = daysInMonth(year, m);
     var cells = [];
@@ -264,6 +267,7 @@
     render: render,
     describeDate: describeDate,
     describeRange: describeRange,
-    entryColor: entryColor
+    entryColor: entryColor,
+    indexEntries: indexEntries
   };
 })(window);

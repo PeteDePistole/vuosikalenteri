@@ -17,9 +17,10 @@
   <div class="app">
     <header class="topbar">
       <div class="year-nav">
-        <button class="icon-btn" id="prevYear" aria-label="Edellinen vuosi">&#8249;</button>
+        <button class="pill-btn back-btn" id="backToYear" hidden>&#8249; Vuosi</button>
+        <button class="icon-btn" id="prevYear" aria-label="Edellinen">&#8249;</button>
         <h1 id="yearTitle" class="year-title">2027</h1>
-        <button class="icon-btn" id="nextYear" aria-label="Seuraava vuosi">&#8250;</button>
+        <button class="icon-btn" id="nextYear" aria-label="Seuraava">&#8250;</button>
       </div>
 
       <nav class="tabs" role="tablist" aria-label="Näkymä">
@@ -41,6 +42,7 @@
 
     <main id="calendarView" class="view">
       <div class="year-grid" id="yearGrid"></div>
+      <div class="month-host" id="monthView" hidden></div>
     </main>
 
     <main id="goalsView" class="view view-goals" hidden>
@@ -97,6 +99,7 @@
   <script src="js/finnish-days.js"></script>
   <script src="js/palette.js"></script>
   <script src="js/calendar.js"></script>
+  <script src="js/month.js"></script>
   <script src="js/store.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/app.js"></script>
