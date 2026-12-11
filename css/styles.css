@@ -16,6 +16,7 @@
   /* Päivät */
   --day: rgba(255, 255, 255, 0.8);
   --weekend: #ECE8E1;
+  --weekend-ink: #67625B;
 
   /* Merkityt päivät: pyhäpäivillä punainen piste, muilla harmaat */
   --holiday: #2E2C29;
@@ -257,15 +258,15 @@ button {
   transition: transform 0.15s, background 0.2s;
 }
 .day:active { transform: scale(0.92); }
-.day.weekend { background: var(--weekend); color: var(--ink-soft); font-weight: 700; }
+.day.weekend { background: var(--weekend); color: var(--weekend-ink); font-weight: 700; }
 .day.is-past { opacity: 0.5; }
 .day.empty { background: none; pointer-events: none; }
 
 /* Pyhäpäivät: sama tausta ja lihavointi kuin viikonlopulla. Aatot lihavoituina. */
-.day.holiday { background: var(--weekend); color: var(--ink-soft); font-weight: 700; }
+.day.holiday { background: var(--weekend); color: var(--weekend-ink); font-weight: 700; }
 .day.eve { color: var(--holiday); font-weight: 700; }
 /* Viikonloppuun osuva aatto noudattaa viikonlopun väriä */
-.day.weekend.eve:not(.has-entry) { color: var(--ink-soft); }
+.day.weekend.eve:not(.has-entry) { color: var(--weekend-ink); }
 
 /* ---------- Omat merkinnät ---------- */
 
