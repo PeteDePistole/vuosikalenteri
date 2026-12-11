@@ -22,15 +22,61 @@
   var current = null;
   var handlers = {};
 
-  // Tyyppipainikkeet
+  // Tyyppipainikkeet: väripallo avaa värivalikon, nimi valitsee tyypin
   Palette.TYPES.forEach(function (t) {
+    var chip = document.createElement('div');
+    chip.className = 'type-chip';
+    chip.dataset.type = t.id;
+    chip.innerHTML =
+      '<button type="button" class="swatch-btn" aria-label="Vaihda tyypin ' + t.name + ' väri">' +
+        '<span class="swatch"></span></button>' +
+      '<button type="button" class="type-name">' + t.name + '</button>';
+    typeGrid.appendChild(chip);
+  });
+
+  // Värivalikko (avautuu tyyppien alle)
+  var colorMenu = document.createElement('div');
+  colorMenu.className = 'color-menu';
+  colorMenu.hidden = true;
+  colorMenu.innerHTML = '<div class="color-menu-head"><span class="field-label" id="colorMenuTitle"></span>' +
+    '<button type="button" class="text-btn small" data-close-colors>Valmis</button></div>' +
+    '<div class="color-grid"></div>';
+  typeGrid.insertAdjacentElement('afterend', colorMenu);
+  var colorGrid = colorMenu.querySelector('.color-grid');
+  var colorMenuTitle = colorMenu.querySelector('#colorMenuTitle');
+
+  Palette.COLORS.forEach(function (c) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'type-chip';
-    b.dataset.type = t.id;
-    b.innerHTML = '<span class="swatch"></span><span>' + t.name + '</span>';
-    b.querySelector('.swatch').style.background = Palette.color(t.id, 'perus');
-    typeGrid.appendChild(b);
+    b.className = 'color-option';
+    b.dataset.color = c.id;
+    b.innerHTML = '<span class="swatch"></span><span class="color-name">' + c.name + '</span>';
+    b.querySelector('.swatch').style.background = Palette.colorValue(c.id, 'perus');
+    colorGrid.appendChild(b);
+  });
+
+  function openColorMenu() {
+    colorMenuTitle.textContent = Palette.getType(current.type).name + ' – väri';
+    colorMenu.hidden = false;
+    refreshColorMenu();
+  }
+
+  function closeColorMenu() { colorMenu.hidden = true; }
+
+  function refreshColorMenu() {
+    if (colorMenu.hidden) return;
+    var active = Palette.typeColorId(current.type);
+    colorGrid.querySelectorAll('.color-option').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.color === active);
+    });
+  }
+
+  colorMenu.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close-colors]')) { closeColorMenu(); return; }
+    var b = e.target.closest('.color-option');
+    if (!b) return;
+    Palette.setTypeColor(current.type, b.dataset.color);
+    refreshChips();
   });
 
   // Sävypainikkeet
@@ -47,7 +93,9 @@
   function refreshChips() {
     typeGrid.querySelectorAll('.type-chip').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.type === current.type);
+      b.querySelector('.swatch').style.background = Palette.color(b.dataset.type, 'perus');
     });
+    refreshColorMenu();
     shadeRow.querySelectorAll('.shade-chip').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.shade === current.shade);
       b.querySelector('.swatch').style.background = Palette.color(current.type, b.dataset.shade);
@@ -66,9 +114,17 @@
   }
 
   typeGrid.addEventListener('click', function (e) {
-    var b = e.target.closest('.type-chip');
-    if (!b) return;
-    current.type = b.dataset.type;
+    var chip = e.target.closest('.type-chip');
+    if (!chip) return;
+    var sameType = current.type === chip.dataset.type;
+    current.type = chip.dataset.type;
+    if (e.target.closest('.swatch-btn')) {
+      // Uusi napautus samaan palloon sulkee valikon
+      if (sameType && !colorMenu.hidden) closeColorMenu();
+      else openColorMenu();
+    } else if (!colorMenu.hidden) {
+      openColorMenu(); // päivitä otsikko valitulle tyypille
+    }
     refreshChips();
   });
 
@@ -137,6 +193,7 @@
     fEnd.value = entry.end || entry.start;
     fNote.value = entry.note || '';
     deleteBtn.hidden = !entry.id;
+    closeColorMenu();
     refreshChips();
     refreshDuration();
     backdrop.hidden = false;

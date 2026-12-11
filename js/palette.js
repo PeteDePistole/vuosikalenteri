@@ -1,12 +1,14 @@
 /* ==========================================================================
    Merkintöjen värit – yksi yhtenäinen värikartta.
-   Kaikki sävyt jakavat saman vaaleuden (L) ja hillityn kylläisyyden (C);
-   tyypit eroavat vain sävykulmaltaan (H). Näin värit pysyvät samaa perhettä.
+   Kaikki värit jakavat saman vaaleuden (L) ja hillityn kylläisyyden (C);
+   ne eroavat vain sävykulmaltaan (H). Näin värit pysyvät samaa perhettä.
    Sävyt (vaalea / perus / syvä) muuttavat vain vaaleutta.
-   Lopulliset värit määritetään myöhemmin: muuta vain alla olevia arvoja.
+   Jokaiselle tyypille voi valita oman värin kymmenestä vaihtoehdosta.
    ========================================================================== */
 (function (global) {
   'use strict';
+
+  var STORAGE_KEY = 'vk.typeColors.v1';
 
   // Värikartan yhteiset arvot
   var MAP = {
@@ -18,14 +20,28 @@
     }
   };
 
+  // Kymmenen värivaihtoehtoa samasta kartasta
+  var COLORS = [
+    { id: 'ruusu',     name: 'Ruusu',     hue: 10 },
+    { id: 'persikka',  name: 'Persikka',  hue: 45 },
+    { id: 'hiekka',    name: 'Hiekka',    hue: 80 },
+    { id: 'oliivi',    name: 'Oliivi',    hue: 115 },
+    { id: 'salvia',    name: 'Salvia',    hue: 150 },
+    { id: 'minttu',    name: 'Minttu',    hue: 185 },
+    { id: 'usva',      name: 'Usva',      hue: 220 },
+    { id: 'sini',      name: 'Sini',      hue: 255 },
+    { id: 'laventeli', name: 'Laventeli', hue: 295 },
+    { id: 'kivi',      name: 'Kivi',      hue: 70, neutral: true }
+  ];
+
   var TYPES = [
-    { id: 'loma',            name: 'Loma',            hue: 55 },
-    { id: 'juhla',           name: 'Juhla',           hue: 15 },
-    { id: 'tyo',             name: 'Työ',             hue: 90 },
-    { id: 'treeni',          name: 'Treeni',          hue: 150 },
-    { id: 'matka',           name: 'Matka',           hue: 230 },
-    { id: 'vanhempainvapaa', name: 'Vanhempainvapaa', hue: 305 },
-    { id: 'muu',             name: 'Muu',             hue: 70, neutral: true }
+    { id: 'loma',            name: 'Loma',            color: 'persikka' },
+    { id: 'juhla',           name: 'Juhla',           color: 'ruusu' },
+    { id: 'tyo',             name: 'Työ',             color: 'hiekka' },
+    { id: 'treeni',          name: 'Treeni',          color: 'salvia' },
+    { id: 'matka',           name: 'Matka',           color: 'usva' },
+    { id: 'vanhempainvapaa', name: 'Vanhempainvapaa', color: 'laventeli' },
+    { id: 'muu',             name: 'Muu',             color: 'kivi' }
   ];
 
   var SHADES = [
@@ -34,22 +50,53 @@
     { id: 'syva',   name: 'Syvä' }
   ];
 
-  function getType(id) {
-    for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i];
-    return TYPES[TYPES.length - 1];
+  var overrides = {};
+  try { overrides = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { overrides = {}; }
+
+  var listeners = [];
+
+  function find(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function getType(id) { return find(TYPES, id) || TYPES[TYPES.length - 1]; }
+
+  function getColor(id) { return find(COLORS, id) || COLORS[COLORS.length - 1]; }
+
+  function typeColorId(typeId) {
+    var o = overrides[typeId];
+    return o && find(COLORS, o) ? o : getType(typeId).color;
+  }
+
+  function colorValue(colorId, shadeId) {
+    var col = getColor(colorId);
+    var s = MAP.shades[shadeId] || MAP.shades.perus;
+    var c = (col.neutral ? MAP.chroma * 0.3 : MAP.chroma) * s.c;
+    return 'oklch(' + s.l + ' ' + c.toFixed(3) + ' ' + col.hue + ')';
   }
 
   function color(typeId, shadeId) {
-    var t = getType(typeId);
-    var s = MAP.shades[shadeId] || MAP.shades.perus;
-    var c = (t.neutral ? MAP.chroma * 0.3 : MAP.chroma) * s.c;
-    return 'oklch(' + s.l + ' ' + c.toFixed(3) + ' ' + t.hue + ')';
+    return colorValue(typeColorId(typeId), shadeId);
+  }
+
+  function setTypeColor(typeId, colorId) {
+    if (getType(typeId).color === colorId) delete overrides[typeId];
+    else overrides[typeId] = colorId;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+    listeners.forEach(function (fn) { fn(typeId, colorId); });
   }
 
   global.Palette = {
     TYPES: TYPES,
     SHADES: SHADES,
+    COLORS: COLORS,
     getType: getType,
-    color: color
+    getColor: getColor,
+    typeColorId: typeColorId,
+    colorValue: colorValue,
+    color: color,
+    setTypeColor: setTypeColor,
+    onChange: function (fn) { listeners.push(fn); }
   };
 })(window);

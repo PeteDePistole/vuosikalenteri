@@ -334,6 +334,9 @@
     if (now.getTime() !== today.getTime()) { today = now; render(); }
   });
 
+  // Tyypin värin vaihto päivittää kalenterin heti taustalla
+  Palette.onChange(function () { render(); });
+
   render();
 
   // Offline-tuki
