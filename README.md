@@ -13,6 +13,7 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 - Merkintätyypit (loma, matka, vanhempainvapaa, treeni, työ, juhla, muu) yhtenäisellä värikartalla ja kolmella sävyllä; tyypin värin voi vaihtaa kymmenestä vaihtoehdosta
 - Päällekkäiset merkinnät viistoraitoina, kaikkien nimet näkyvissä
 - Kuukausinäkymä: napauta kuukauden nimeä. Viikot riveinä, merkinnät koko nimellä ja sivupaneelissa kuukauden merkinnät ja merkkipäivät. Nuolet vaihtavat kuukautta, "Vuosi" tai Esc palaa vuosinäkymään
+- Tavoitteet-välilehti: määrälliset tavoitteet (esim. 500 km) kirjauksineen ja kertaluontoiset tavoitteet määräpäivineen. Etenemispalkin pystyviiva näyttää, missä tahdin mukaan pitäisi olla; kortti kertoo, oletko edellä vai jäljessä ja paljonko viikossa tarvitaan
 - Tiedot tallentuvat vain laitteelle
 
 ## Kehitysvaiheet
@@ -20,7 +21,7 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 1. Vuosinäkymä ✅
 2. Merkinnät (päivät ja jaksot, värit) ✅
 3. Kuukauden tarkennus ja vuoden vaihto ✅
-4. Tavoitteet: määrälliset ja kertaluontoiset
+4. Tavoitteet: määrälliset ja kertaluontoiset ✅
 5. Tavoitteet: välietapit ja toistuvat tavat
 6. Varmuuskopiointi ja julkaisu GitHub Pagesiin
 7. Kalenterin tuonti (.ics)
@@ -46,6 +47,8 @@ js/calendar.js        vuosinäkymän piirto
 js/month.js           kuukausinäkymän piirto
 js/store.js           merkintöjen tallennus laitteelle
 js/editor.js          merkinnän muokkausikkuna
+js/goals.js           tavoitteiden tallennus ja tahdin laskenta
+js/goals-view.js      tavoitevälilehti, tavoitteen muokkaus ja kirjaus
 js/app.js             tila ja tapahtumat
 sw.js                 offline-tuki
 manifest.webmanifest  kotinäyttöasennus

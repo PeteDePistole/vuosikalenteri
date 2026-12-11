@@ -17,6 +17,7 @@
   };
 
   var Month = window.MonthCalendar;
+  var Goals = window.GoalsView;
 
   var view = document.getElementById('calendarView');
   var grid = document.getElementById('yearGrid');
@@ -25,12 +26,15 @@
   var yearTitle = document.getElementById('yearTitle');
   var popover = document.getElementById('dayPopover');
   var progress = document.getElementById('yearProgress');
+  var goalsHost = document.getElementById('goalsView');
+  var legend = document.querySelector('.legend');
 
   var today = startOfDay(new Date());
   var savedYear = parseInt(localStorage.getItem('vk.year'), 10);
   var state = {
     year: savedYear >= 1900 && savedYear <= 2200 ? savedYear : today.getFullYear(),
     month: null, // null = vuosinäkymä, 0–11 = kuukausinäkymä
+    tab: localStorage.getItem('vk.tab') === 'goals' ? 'goals' : 'calendar',
     special: {},
     byDay: {},
     selected: null
@@ -80,12 +84,13 @@
     var entries = Store.all();
     if (DEMO) entries = entries.concat(demoEntries(state.year));
     var inMonth = state.month !== null;
+    var inGoals = state.tab === 'goals';
 
     if (inMonth) {
       state.special = FD.getSpecialDays(state.year);
       state.byDay = Cal.indexEntries(entries, state.year);
       Month.render(monthHost, state.year, state.month, today, state.special, state.byDay);
-      yearTitle.textContent = Month.monthName(state.month) + ' ' + state.year;
+      yearTitle.textContent = inGoals ? state.year : Month.monthName(state.month) + ' ' + state.year;
     } else {
       var result = Cal.render(grid, state.year, today, entries);
       state.special = result.special;
@@ -94,10 +99,19 @@
     }
     grid.hidden = inMonth;
     monthHost.hidden = !inMonth;
-    backBtn.hidden = !inMonth;
-    yearTitle.classList.toggle('is-month', inMonth);
-    document.getElementById('prevYear').setAttribute('aria-label', inMonth ? 'Edellinen kuukausi' : 'Edellinen vuosi');
-    document.getElementById('nextYear').setAttribute('aria-label', inMonth ? 'Seuraava kuukausi' : 'Seuraava vuosi');
+    backBtn.hidden = !inMonth || inGoals;
+    yearTitle.classList.toggle('is-month', inMonth && !inGoals);
+    view.hidden = inGoals;
+    goalsHost.hidden = !inGoals;
+    legend.style.visibility = inGoals ? 'hidden' : '';
+    document.querySelectorAll('.tab').forEach(function (t) {
+      var active = t.dataset.view === state.tab;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    Goals.render();
+    document.getElementById('prevYear').setAttribute('aria-label', inMonth && !inGoals ? 'Edellinen kuukausi' : 'Edellinen vuosi');
+    document.getElementById('nextYear').setAttribute('aria-label', inMonth && !inGoals ? 'Seuraava kuukausi' : 'Seuraava vuosi');
     localStorage.setItem('vk.year', String(state.year));
     updateProgress();
   }
@@ -114,7 +128,7 @@
 
   // Edellinen/seuraava: vuosinäkymässä vuosi, kuukausinäkymässä kuukausi
   function step(dir) {
-    if (state.month === null) { setYear(state.year + dir); return; }
+    if (state.month === null || state.tab === 'goals') { setYear(state.year + dir); return; }
     var m = state.month + dir;
     state.year += Math.floor(m / 12);
     state.month = ((m % 12) + 12) % 12;
@@ -223,10 +237,10 @@
   backBtn.addEventListener('click', closeMonth);
 
   document.getElementById('todayBtn').addEventListener('click', function () {
-    var needsMonth = state.month !== null && state.month !== today.getMonth();
+    var needsMonth = state.tab === 'calendar' && state.month !== null && state.month !== today.getMonth();
     if (state.year !== today.getFullYear() || needsMonth) {
       state.year = today.getFullYear();
-      if (state.month !== null) state.month = today.getMonth();
+      if (state.month !== null && state.tab === 'calendar') state.month = today.getMonth();
       render();
     }
     var cell = view.querySelector('.today[data-date]');
@@ -358,10 +372,10 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (Editor.isOpen()) return;
+    if (Editor.isOpen() || Goals.isOpen()) return;
     if (e.key === 'Escape') {
       if (!popover.hidden) closePopover();
-      else if (state.month !== null) closeMonth();
+      else if (state.month !== null && state.tab === 'calendar') closeMonth();
     }
     if (e.target.closest && e.target.closest('input, textarea')) return;
     if (e.key === 'ArrowLeft' && e.altKey) step(-1);
@@ -375,15 +389,10 @@
   // Välilehdet
   document.querySelectorAll('.tab').forEach(function (tab) {
     tab.addEventListener('click', function () {
-      var view = tab.dataset.view;
-      document.querySelectorAll('.tab').forEach(function (t) {
-        var active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      document.getElementById('calendarView').hidden = view !== 'calendar';
-      document.getElementById('goalsView').hidden = view !== 'goals';
-      closePopover();
+      if (state.tab === tab.dataset.view) return;
+      state.tab = tab.dataset.view;
+      localStorage.setItem('vk.tab', state.tab);
+      render();
     });
   });
 
@@ -396,6 +405,10 @@
 
   // Tyypin värin vaihto päivittää kalenterin heti taustalla
   Palette.onChange(function () { render(); });
+
+  Goals.setup(goalsHost, function () {
+    return { year: state.year, todayKey: FD.dateKey(today) };
+  });
 
   render();
 
