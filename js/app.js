@@ -12,7 +12,6 @@
 
   var TYPE_LABELS = {
     holiday: 'Pyhäpäivä',
-    eve: 'Aatto, yleensä vapaapäivä',
     flag: 'Liputuspäivä',
     theme: 'Teemapäivä'
   };

@@ -262,11 +262,8 @@ button {
 .day.is-past { opacity: 0.5; }
 .day.empty { background: none; pointer-events: none; }
 
-/* Pyhäpäivät: sama tausta ja lihavointi kuin viikonlopulla. Aatot lihavoituina. */
+/* Pyhäpäivät (myös juhannus- ja jouluaatto): sama tausta ja lihavointi kuin viikonlopulla */
 .day.holiday { background: var(--weekend); color: var(--weekend-ink); font-weight: 700; }
-.day.eve { color: var(--holiday); font-weight: 700; }
-/* Viikonloppuun osuva aatto noudattaa viikonlopun väriä */
-.day.weekend.eve:not(.has-entry) { color: var(--weekend-ink); }
 
 /* ---------- Omat merkinnät ---------- */
 
@@ -415,7 +412,6 @@ button {
 .popover li .mark { flex: none; transform: translateY(-1px); }
 .popover li small { display: block; color: var(--ink-soft); font-size: 11px; }
 .popover .empty-note { color: var(--ink-faint); font-size: 12px; }
-.mark-eve { background: transparent; box-shadow: inset 0 0 0 1.5px var(--holiday); }
 
 .popover .entry-item {
   width: 100%;

@@ -1,8 +1,7 @@
 /* ==========================================================================
    Suomalaiset pyhäpäivät, liputuspäivät ja teemapäivät sekä ISO-viikot.
    Tyypit:
-     holiday – virallinen pyhäpäivä
-     eve     – aatto, joka on käytännössä vapaapäivä (juhannus-, jouluaatto)
+     holiday – pyhäpäivä; mukana myös juhannus- ja jouluaatto
      flag    – virallinen tai vakiintunut liputuspäivä
      theme   – muu merkkipäivä (esim. ystävänpäivä, kellojen siirto)
    ========================================================================== */
@@ -78,11 +77,11 @@
     fixed(5, 1, 'Vappu', 'holiday');
     add(addDays(easter, 39), 'Helatorstai', 'holiday');
     add(addDays(easter, 49), 'Helluntaipäivä', 'holiday');
-    add(weekdayOnOrAfter(y, 5, 19, 5), 'Juhannusaatto', 'eve');
+    add(weekdayOnOrAfter(y, 5, 19, 5), 'Juhannusaatto', 'holiday');
     add(weekdayOnOrAfter(y, 5, 20, 6), 'Juhannuspäivä', 'holiday');
     add(weekdayOnOrAfter(y, 9, 31, 6), 'Pyhäinpäivä', 'holiday');
     fixed(12, 6, 'Itsenäisyyspäivä', 'holiday');
-    fixed(12, 24, 'Jouluaatto', 'eve');
+    fixed(12, 24, 'Jouluaatto', 'holiday');
     fixed(12, 25, 'Joulupäivä', 'holiday');
     fixed(12, 26, 'Tapaninpäivä', 'holiday');
 
