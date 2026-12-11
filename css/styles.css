@@ -265,17 +265,24 @@ button {
 
 /* ---------- Omat merkinnät ---------- */
 
-.day.has-entry { background: var(--c1); color: var(--ink); }
-.day.has-entry.split {
-  background: linear-gradient(to bottom, var(--c1) 0 50%, var(--c2) 50% 100%);
+/* Väri piirretään solujen alle omana palkkinaan; solu on läpinäkyvä */
+.day.has-entry { background: transparent; color: var(--ink); z-index: 1; }
+
+.entry-bar {
+  --stripe: 6px;
+  grid-row: 1;
+  z-index: 0;
+  border-radius: var(--radius-day);
+  pointer-events: none;
 }
+.entry-bar.is-past { opacity: 0.5; }
 /* Peräkkäiset päivät yhdistyvät yhtenäiseksi palkiksi */
-.day.join-right {
+.entry-bar.join-right {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
   margin-right: calc(-1 * var(--gap));
 }
-.day.join-left {
+.entry-bar.join-left {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
@@ -285,12 +292,14 @@ button {
   padding-bottom: 0.35em;
 }
 .day.under-label::before { content: none; }
+.day.crowded { color: transparent; }
 .day.under-label .dots { bottom: 0.12em; }
 
 .entry-label {
   grid-row: 1;
-  z-index: 1;
+  z-index: 2;
   align-self: start;
+  margin-top: calc(var(--lane, 0) * 1.25em);
   padding: 0.3em 0.5em 0;
   overflow: hidden;
   white-space: nowrap;
@@ -302,6 +311,26 @@ button {
   pointer-events: none;
 }
 .entry-label.is-past { opacity: 0.5; }
+/* Raidallisen palkin päällä nimi omassa pehmeässä laatassa, edessä värimerkki */
+.entry-label.with-key {
+  justify-self: start;
+  max-width: calc(100% - 2px);
+  margin-left: 2px;
+  margin-top: calc(2px + var(--lane, 0) * 1.35em);
+  padding: 0.15em 0.45em 0.15em 0.35em;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  line-height: 1;
+}
+.entry-label.with-key::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.3em;
+  border-radius: 2px;
+  background: var(--key);
+}
 
 .day.monday::before {
   content: attr(data-week);

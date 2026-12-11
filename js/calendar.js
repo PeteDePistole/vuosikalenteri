@@ -1,6 +1,6 @@
 /* ==========================================================================
    Vuosinäkymän piirto: 12 kuukautta riveinä, päivät 1–31 sarakkeina.
-   Omat merkinnät piirretään väripalkkeina; peräkkäiset päivät yhdistyvät.
+   Omat merkinnät piirretään väripalkkeina; päällekkäiset viistoraidoin.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -19,6 +19,8 @@
 
   // Pituus, josta alkaen jakson nimi kirjoitetaan palkkiin
   var LABEL_MIN_DAYS = 3;
+  // Arvio, montako nimen merkkiä mahtuu yhden päivän levyiseen tilaan
+  var CHARS_PER_DAY = 4;
   var DOT_TYPES = { flag: true, theme: true };
 
   function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
@@ -89,7 +91,7 @@
 
     var dim = daysInMonth(year, m);
     var cells = [];
-    var primary = [];
+    var dayList = [];
 
     for (var day = 1; day <= 31; day++) {
       if (day > dim) {
@@ -131,14 +133,7 @@
 
       // Omat merkinnät
       var dayEntries = byDay[key] || [];
-      if (dayEntries.length) {
-        cell.classList.add('has-entry');
-        cell.style.setProperty('--c1', entryColor(dayEntries[0]));
-        if (dayEntries.length > 1) {
-          cell.classList.add('split');
-          cell.style.setProperty('--c2', entryColor(dayEntries[1]));
-        }
-      }
+      if (dayEntries.length) cell.classList.add('has-entry');
 
       var labels = [];
       if (items) labels = labels.concat(items.map(function (i) { return i.name; }));
@@ -146,36 +141,114 @@
       if (labels.length) cell.setAttribute('aria-label', labels.join(', '));
 
       cells[day] = cell;
-      primary[day] = dayEntries[0] || null;
+      dayList[day] = dayEntries;
       row.appendChild(cell);
     }
 
-    // Yhdistä peräkkäiset päivät ja kirjoita pitkien jaksojen nimet
-    var labelled = {};
-    for (var dd = 1; dd <= dim; dd++) {
-      var e = primary[dd];
-      if (!e) continue;
-      if (dd < dim && primary[dd + 1] === e) cells[dd].classList.add('join-right');
-      if (dd > 1 && primary[dd - 1] === e) cells[dd].classList.add('join-left');
+    renderBars(row, dim, cells, dayList);
+    renderLabels(row, dim, cells, dayList);
+    return row;
+  }
 
-      if (primary[dd - 1] !== e) {
-        var endDay = dd;
-        while (endDay < dim && primary[endDay + 1] === e) endDay++;
-        var len = endDay - dd + 1;
-        if (len >= LABEL_MIN_DAYS && !labelled[dd]) {
-          var label = el('div', 'entry-label', e.title);
-          label.style.gridColumn = (dd + 1) + ' / ' + (endDay + 2);
-          if (new Date(year, m, endDay) < today) label.classList.add('is-past');
-          row.appendChild(label);
-          for (var x = dd; x <= endDay; x++) {
-            labelled[x] = true;
-            cells[x].classList.add('under-label');
-          }
+  function sameList(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function shareAny(a, b) {
+    for (var i = 0; i < a.length; i++) if (b.indexOf(a[i]) !== -1) return true;
+    return false;
+  }
+
+  // Yksi väri: tasainen. Useampi: viistoraidat kaikista päivän merkinnöistä.
+  function barBackground(list) {
+    if (list.length === 1) return entryColor(list[0]);
+    var stops = list.map(function (e, i) {
+      return entryColor(e) + ' calc(' + i + ' * var(--stripe)) calc(' + (i + 1) + ' * var(--stripe))';
+    });
+    return 'repeating-linear-gradient(135deg, ' + stops.join(', ') + ')';
+  }
+
+  // Palkit piirretään jaksoina, joissa merkintöjen joukko pysyy samana,
+  // jotta raidat jatkuvat katkeamatta solusta toiseen.
+  function renderBars(row, dim, cells, dayList) {
+    var d = 1;
+    while (d <= dim) {
+      var list = dayList[d];
+      if (!list.length) { d++; continue; }
+      var past = cells[d].classList.contains('is-past');
+      var end = d;
+      while (end < dim && sameList(dayList[end + 1], list) &&
+             cells[end + 1].classList.contains('is-past') === past) end++;
+
+      var bar = el('div', 'entry-bar');
+      bar.style.gridColumn = (d + 1) + ' / ' + (end + 2);
+      bar.style.background = barBackground(list);
+      if (past) bar.classList.add('is-past');
+      if (d > 1 && shareAny(dayList[d - 1], list)) bar.classList.add('join-left');
+      if (end < dim && shareAny(dayList[end + 1], list)) bar.classList.add('join-right');
+      row.appendChild(bar);
+      d = end + 1;
+    }
+  }
+
+  // Jokaisen merkinnän nimi omalle rivilleen (kaista), jos päivät ovat yhteisiä
+  // muiden kanssa tai jakso on tarpeeksi pitkä.
+  function renderLabels(row, dim, cells, dayList) {
+    var order = [];
+    for (var d = 1; d <= dim; d++) {
+      dayList[d].forEach(function (e) { if (order.indexOf(e) === -1) order.push(e); });
+    }
+    var runs = [];
+    order.forEach(function (e) {
+      var start = 0;
+      for (var day = 1; day <= dim + 1; day++) {
+        var has = day <= dim && dayList[day].indexOf(e) !== -1;
+        if (has && !start) start = day;
+        if (!has && start) {
+          var shared = false;
+          for (var x = start; x < day; x++) if (dayList[x].length > 1) shared = true;
+          if (shared || day - start >= LABEL_MIN_DAYS) runs.push({ e: e, start: start, end: day - 1, shared: shared });
+          start = 0;
         }
       }
-    }
+    });
 
-    return row;
+    // Lyhyen jakson nimi saa jatkua viereisten päivien päälle, jotta se mahtuu
+    var lanes = [];
+    runs.forEach(function (r) {
+      var to = r.end;
+      if (r.shared) {
+        var need = Math.ceil((r.e.title.length + 3) / CHARS_PER_DAY);
+        to = Math.min(dim, Math.max(r.end, r.start + need - 1));
+      }
+      var lane = 0;
+      while (occupied(lanes[lane], r.start, to)) lane++;
+      lanes[lane] = lanes[lane] || [];
+      for (var x = r.start; x <= to; x++) lanes[lane][x] = true;
+
+      var label = el('div', 'entry-label', r.e.title);
+      label.style.gridColumn = (r.start + 1) + ' / ' + (to + 2);
+      label.style.setProperty('--lane', lane);
+      if (r.shared) {
+        label.classList.add('with-key');
+        label.style.setProperty('--key', Palette.color(r.e.type, 'syva'));
+      }
+      if (cells[r.end].classList.contains('is-past')) label.classList.add('is-past');
+      row.appendChild(label);
+      for (x = r.start; x <= to; x++) {
+        cells[x].classList.add('under-label');
+        // Kolmas nimirivi täyttää solun: viikonpäivä jää piiloon
+        if (lane >= 2) cells[x].classList.add('crowded');
+      }
+    });
+  }
+
+  function occupied(lane, from, to) {
+    if (!lane) return false;
+    for (var x = from; x <= to; x++) if (lane[x]) return true;
+    return false;
   }
 
   function describeDate(date) {
