@@ -237,10 +237,9 @@
       row.appendChild(label);
       for (x = r.start; x <= to; x++) {
         cells[x].classList.add('under-label');
-        // Kolmas nimirivi täyttää solun: viikonpäivä jää piiloon
-        if (lane >= 2) cells[x].classList.add('crowded');
       }
     });
+    if (lanes.length >= 3) row.classList.add('many-lanes');
   }
 
   function occupied(lane, from, to) {
