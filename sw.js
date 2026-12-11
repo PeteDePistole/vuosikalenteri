@@ -1,5 +1,5 @@
 // Service worker: verkko ensin, välimuisti varalla (toimii myös ilman yhteyttä).
-var CACHE = 'vuosikalenteri-v15';
+var CACHE = 'vuosikalenteri-v16';
 var ASSETS = [
   './',
   'index.html',
@@ -12,9 +12,13 @@ var ASSETS = [
   'js/editor.js',
   'js/goals.js',
   'js/goals-view.js',
+  'js/backup.js',
   'js/app.js',
   'manifest.webmanifest',
-  'icons/icon.svg'
+  'icons/icon.svg',
+  'icons/apple-touch-icon.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png'
 ];
 
 self.addEventListener('install', function (e) {

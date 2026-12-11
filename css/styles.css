@@ -1083,6 +1083,43 @@ button.mv-item:active { background: var(--bg); }
 .sheet-small { width: min(420px, 100%); }
 .sheet-body.single { grid-template-columns: 1fr; }
 
+/* ---------- Tiedot ja varmuuskopio ---------- */
+
+.menu-btn { position: relative; font-size: clamp(16px, 2.2vw, 22px); }
+.menu-dot {
+  position: absolute;
+  top: 18%;
+  right: 18%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--holiday-dot);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.data-body { gap: 10px; }
+.data-lead { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.data-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.data-status .is-warn { color: #A0523A; }
+.data-btn {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  text-align: center;
+}
+.data-btn.is-primary { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.data-btn:active { opacity: 0.75; }
+.data-undo { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); padding: 8px 11px; border-radius: 10px; background: var(--bg); }
+
 /* ---------- Pystyasento ---------- */
 
 .rotate-hint { display: none; }

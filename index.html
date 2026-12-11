@@ -11,6 +11,7 @@
   <title>Vuosikalenteri</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -35,6 +36,7 @@
           <li><span class="mark mark-theme"></span>Teemapäivä</li>
         </ul>
         <button class="pill-btn" id="todayBtn">Tänään</button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Tiedot ja varmuuskopio">&#8943;<span class="menu-dot" hidden></span></button>
       </div>
     </header>
 
@@ -84,6 +86,25 @@
     </form>
   </div>
 
+  <div class="sheet-backdrop" id="dataBackdrop" hidden>
+    <div class="sheet sheet-small" id="dataSheet" role="dialog" aria-labelledby="dataTitle">
+      <div class="sheet-head">
+        <span></span>
+        <h2 id="dataTitle">Tiedot</h2>
+        <button type="button" class="text-btn is-strong" data-action="close">Valmis</button>
+      </div>
+      <div class="sheet-body single data-body">
+        <p class="data-lead">Merkinnät ja tavoitteet ovat vain tällä laitteella. Tallenna varmuuskopio säännöllisesti, esimerkiksi iCloud Driveen, niin tiedot säilyvät, vaikka puhelin vaihtuisi.</p>
+        <div class="data-status" id="dataStatus"></div>
+        <button type="button" class="data-btn is-primary" data-action="export">Tallenna varmuuskopio</button>
+        <button type="button" class="data-btn" data-action="import">Palauta varmuuskopiosta…</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <div class="data-undo" id="dataUndo" hidden></div>
+        <div class="duration" id="dataMsg" role="status"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="rotate-hint" aria-hidden="true">
     <div>
       <div class="rotate-icon">&#10227;</div>
@@ -99,6 +120,7 @@
   <script src="js/editor.js"></script>
   <script src="js/goals.js"></script>
   <script src="js/goals-view.js"></script>
+  <script src="js/backup.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -372,7 +372,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (Editor.isOpen() || Goals.isOpen()) return;
+    if (Editor.isOpen() || Goals.isOpen() || window.Backup.isOpen()) return;
     if (e.key === 'Escape') {
       if (!popover.hidden) closePopover();
       else if (state.month !== null && state.tab === 'calendar') closeMonth();
