@@ -53,6 +53,40 @@
 
   <div class="popover" id="dayPopover" role="dialog" aria-live="polite" hidden></div>
 
+  <div class="sheet-backdrop" id="editorBackdrop" hidden>
+    <form class="sheet" id="editor" autocomplete="off" role="dialog" aria-labelledby="editorTitle">
+      <div class="sheet-head">
+        <button type="button" class="text-btn" data-action="cancel">Peruuta</button>
+        <h2 id="editorTitle">Uusi merkintä</h2>
+        <button type="submit" class="text-btn is-strong">Tallenna</button>
+      </div>
+      <div class="sheet-body">
+        <div class="sheet-col">
+          <input id="fTitle" class="title-input" maxlength="60" placeholder="Nimi" enterkeyhint="done">
+          <div class="date-row">
+            <label class="field">
+              <span class="field-label">Alkaa</span>
+              <input type="date" id="fStart" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Päättyy</span>
+              <input type="date" id="fEnd" required>
+            </label>
+          </div>
+          <div class="duration" id="fDuration"></div>
+          <textarea id="fNote" rows="2" maxlength="300" placeholder="Muistiinpano (valinnainen)"></textarea>
+        </div>
+        <div class="sheet-col">
+          <span class="field-label">Tyyppi</span>
+          <div class="type-grid" id="fTypes"></div>
+          <span class="field-label">Sävy</span>
+          <div class="shade-row" id="fShades"></div>
+          <button type="button" class="delete-btn" data-action="delete">Poista merkintä</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <div class="rotate-hint" aria-hidden="true">
     <div>
       <div class="rotate-icon">&#10227;</div>
@@ -63,6 +97,8 @@
   <script src="js/finnish-days.js"></script>
   <script src="js/palette.js"></script>
   <script src="js/calendar.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/editor.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

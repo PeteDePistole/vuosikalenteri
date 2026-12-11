@@ -381,6 +381,140 @@ button {
 .popover .empty-note { color: var(--ink-faint); font-size: 12px; }
 .mark-eve { background: transparent; box-shadow: inset 0 0 0 1.5px var(--holiday); }
 
+.popover .entry-item {
+  width: 100%;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  text-align: left;
+  box-sizing: content-box;
+}
+.popover .entry-item:active { background: var(--bg); }
+.popover .entry-item .chev { margin-left: auto; color: var(--ink-faint); }
+.popover-actions { margin-top: 12px; }
+.add-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+}
+.add-btn:active { background: var(--weekend); }
+.popover .hint { margin-top: 8px; font-size: 11px; color: var(--ink-faint); text-align: center; }
+
+/* ---------- Jakson valinta vetämällä ---------- */
+
+.year-grid { touch-action: none; }
+.day.in-range {
+  background: color-mix(in oklab, var(--ink) 14%, var(--surface));
+  color: var(--ink);
+  opacity: 1;
+}
+
+/* ---------- Muokkausikkuna ---------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(env(safe-area-inset-top), 3vh) 4vw 0;
+  background: rgba(46, 44, 41, 0.22);
+  animation: fade 0.2s ease;
+}
+@keyframes fade { from { opacity: 0; } }
+
+.sheet {
+  width: min(720px, 100%);
+  max-height: 94vh;
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 20px 50px rgba(46, 44, 41, 0.25);
+  animation: rise 0.25s cubic-bezier(.2, .9, .3, 1);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+.sheet-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.sheet-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 18px;
+}
+.sheet-head .text-btn:last-child { justify-self: end; }
+.text-btn { font-size: 15px; color: var(--ink-soft); padding: 4px 2px; justify-self: start; }
+.text-btn.is-strong { color: var(--ink); font-weight: 600; }
+
+.sheet-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 24px;
+  padding: 16px 18px 18px;
+}
+.sheet-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.sheet input,
+.sheet textarea {
+  font: inherit;
+  font-size: 16px; /* estää iOS:n automaattisen zoomauksen */
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 9px 11px;
+  width: 100%;
+  -webkit-user-select: text;
+  user-select: text;
+  outline: none;
+}
+.sheet input:focus,
+.sheet textarea:focus { border-color: var(--ink-faint); background: var(--surface); }
+.sheet textarea { resize: none; }
+.title-input { font-family: var(--serif) !important; font-size: 20px !important; }
+
+.date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field-label { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+.duration { font-size: 12px; color: var(--ink-soft); min-height: 1em; }
+.duration.is-error { color: #A0523A; }
+
+.type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.type-chip,
+.shade-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.type-chip.is-active,
+.shade-chip.is-active { border-color: var(--ink); background: var(--bg); font-weight: 600; }
+.swatch { flex: none; width: 16px; height: 16px; border-radius: 5px; }
+
+.shade-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+.delete-btn {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 6px 0;
+  font-size: 13px;
+  color: #A0523A;
+}
+
 /* ---------- Tavoitteet (paikka) ---------- */
 
 .view-goals { display: grid; place-items: center; }

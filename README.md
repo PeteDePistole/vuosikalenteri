@@ -9,11 +9,14 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 - Suomalaiset pyhäpäivät, liputuspäivät ja teemapäivät (liikkuvat juhlat lasketaan automaattisesti)
 - ISO-viikkonumerot, kuluvan päivän korostus ja vuoden edistyminen
 - Päivän tiedot napauttamalla
+- Omat merkinnät: vedä sormella päivien yli lisätäksesi jakson, tai napauta päivää ja valitse "Lisää merkintä"
+- Merkintätyypit (loma, matka, vanhempainvapaa, treeni, työ, juhla, muu) yhtenäisellä värikartalla ja kolmella sävyllä
+- Tiedot tallentuvat vain laitteelle
 
 ## Kehitysvaiheet
 
 1. Vuosinäkymä ✅
-2. Merkinnät (päivät ja jaksot, värit)
+2. Merkinnät (päivät ja jaksot, värit) ✅
 3. Kuukauden tarkennus ja vuoden vaihto
 4. Tavoitteet: määrälliset ja kertaluontoiset
 5. Tavoitteet: välietapit ja toistuvat tavat
@@ -36,7 +39,10 @@ Avaa sitten http://localhost:5173.
 index.html            sivun rakenne
 css/styles.css        ulkoasu ja värit
 js/finnish-days.js    pyhä-, liputus- ja teemapäivät, viikkonumerot
+js/palette.js         merkintätyypit ja värikartta
 js/calendar.js        vuosinäkymän piirto
+js/store.js           merkintöjen tallennus laitteelle
+js/editor.js          merkinnän muokkausikkuna
 js/app.js             tila ja tapahtumat
 sw.js                 offline-tuki
 manifest.webmanifest  kotinäyttöasennus

@@ -7,6 +7,8 @@
   var FD = window.FinnishDays;
   var Cal = window.YearCalendar;
   var Palette = window.Palette;
+  var Store = window.EntryStore;
+  var Editor = window.Editor;
 
   var TYPE_LABELS = {
     holiday: 'Pyhäpäivä',
@@ -71,7 +73,8 @@
   function render() {
     closePopover();
     yearTitle.textContent = state.year;
-    var entries = DEMO ? demoEntries(state.year) : [];
+    var entries = Store.all();
+    if (DEMO) entries = entries.concat(demoEntries(state.year));
     var result = Cal.render(grid, state.year, today, entries);
     state.special = result.special;
     state.byDay = result.byDay;
@@ -110,9 +113,14 @@
 
     if (items.length || entries.length) {
       html += '<ul>' + entries.map(function (e) {
-        return '<li><span class="mark" style="background:' + Cal.entryColor(e) + '"></span><div>' +
+        var inner = '<span class="mark" style="background:' + Cal.entryColor(e) + '"></span><div>' +
           escapeHtml(e.title) + '<small>' + escapeHtml(Palette.getType(e.type).name) + ' · ' +
-          Cal.describeRange(e) + '</small></div></li>';
+          Cal.describeRange(e) + (e.note ? ' · ' + escapeHtml(e.note) : '') + '</small></div>';
+        // Esimerkkimerkinnöillä ei ole tunnistetta, joten niitä ei voi muokata
+        return e.id
+          ? '<li><button class="entry-item" data-entry-id="' + e.id + '">' + inner +
+            '<span class="chev">&#8250;</span></button></li>'
+          : '<li>' + inner + '</li>';
       }).join('') + items.map(function (it) {
         return '<li><span class="mark mark-' + it.type + '"></span><div>' + escapeHtml(it.name) +
           '<small>' + escapeHtml(it.note || TYPE_LABELS[it.type]) + '</small></div></li>';
@@ -120,6 +128,11 @@
     } else {
       html += '<div class="empty-note">Ei merkintöjä</div>';
     }
+
+    html += '<div class="popover-actions"><button class="add-btn" data-add="' + cell.dataset.date +
+      '">+ Lisää merkintä</button>';
+    if (!Store.all().length) html += '<div class="hint">Vinkki: vedä sormella päivien yli lisätäksesi jakson</div>';
+    html += '</div>';
 
     popover.innerHTML = html;
     popover.hidden = false;
@@ -180,11 +193,107 @@
   });
 
   grid.addEventListener('click', function (e) {
+    if (drag.suppressClick) { drag.suppressClick = false; return; }
     var cell = e.target.closest('.day');
     if (!cell || cell.classList.contains('empty')) return;
     if (state.selected === cell) closePopover();
     else openPopover(cell);
   });
+
+  // ---------- Merkintöjen lisäys ja muokkaus ----------
+
+  function openEditor(entry) {
+    closePopover();
+    Editor.open(entry, {
+      onSave: function (e) {
+        var saved = Store.save(e);
+        var y = parseKey(saved.start).getFullYear();
+        if (y !== state.year && parseKey(saved.end).getFullYear() !== state.year) state.year = y;
+        render();
+      },
+      onDelete: function (id) {
+        Store.remove(id);
+        render();
+      }
+    });
+  }
+
+  popover.addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]');
+    if (add) { openEditor({ start: add.dataset.add, end: add.dataset.add }); return; }
+    var item = e.target.closest('[data-entry-id]');
+    if (item) {
+      var entry = Store.get(item.dataset.entryId);
+      if (entry) openEditor(entry);
+    }
+  });
+
+  // ---------- Jakson valinta vetämällä ----------
+
+  var drag = { startKey: null, endKey: null, active: false, pointerId: null, suppressClick: false };
+
+  function cellAt(x, y) {
+    var node = document.elementFromPoint(x, y);
+    var cell = node && node.closest ? node.closest('.day') : null;
+    return cell && !cell.classList.contains('empty') && grid.contains(cell) ? cell : null;
+  }
+
+  function paintRange() {
+    var a = drag.startKey, b = drag.endKey;
+    if (a > b) { var t = a; a = b; b = t; }
+    grid.querySelectorAll('.day[data-date]').forEach(function (c) {
+      var k = c.dataset.date;
+      c.classList.toggle('in-range', drag.active && k >= a && k <= b);
+    });
+  }
+
+  function clearRange() {
+    grid.querySelectorAll('.day.in-range').forEach(function (c) { c.classList.remove('in-range'); });
+  }
+
+  grid.addEventListener('pointerdown', function (e) {
+    var cell = e.target.closest('.day');
+    if (!cell || cell.classList.contains('empty') || e.button > 0) return;
+    drag.startKey = drag.endKey = cell.dataset.date;
+    drag.active = false;
+    drag.pointerId = e.pointerId;
+  });
+
+  grid.addEventListener('pointermove', function (e) {
+    if (drag.pointerId !== e.pointerId || !drag.startKey) return;
+    var cell = cellAt(e.clientX, e.clientY);
+    if (!cell) return;
+    var key = cell.dataset.date;
+    if (!drag.active && key === drag.startKey) return;
+    if (!drag.active) {
+      drag.active = true;
+      closePopover();
+      try { grid.setPointerCapture(e.pointerId); } catch (err) { /* ei tuettu */ }
+    }
+    if (key !== drag.endKey || !grid.querySelector('.in-range')) {
+      drag.endKey = key;
+      paintRange();
+    }
+  });
+
+  function endDrag(e) {
+    if (drag.pointerId !== e.pointerId) return;
+    var wasActive = drag.active;
+    var a = drag.startKey, b = drag.endKey;
+    drag.startKey = null;
+    drag.active = false;
+    drag.pointerId = null;
+    if (!wasActive) return;
+    drag.suppressClick = true;
+    setTimeout(function () { drag.suppressClick = false; }, 400);
+    if (e.type === 'pointercancel') { clearRange(); return; }
+    if (a > b) { var t = a; a = b; b = t; }
+    openEditor({ start: a, end: b });
+    clearRange();
+  }
+
+  grid.addEventListener('pointerup', endDrag);
+  grid.addEventListener('pointercancel', endDrag);
 
   document.addEventListener('pointerdown', function (e) {
     if (popover.hidden) return;
