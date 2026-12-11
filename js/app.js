@@ -6,6 +6,7 @@
 
   var FD = window.FinnishDays;
   var Cal = window.YearCalendar;
+  var Palette = window.Palette;
 
   var TYPE_LABELS = {
     holiday: 'Pyhäpäivä',
@@ -24,8 +25,12 @@
   var state = {
     year: savedYear >= 1900 && savedYear <= 2200 ? savedYear : today.getFullYear(),
     special: {},
+    byDay: {},
     selected: null
   };
+
+  // Esikatselu: ?demo näyttää esimerkkimerkinnät värien arviointia varten
+  var DEMO = new URLSearchParams(location.search).has('demo');
 
   function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 
@@ -34,12 +39,42 @@
     return new Date(+p[0], +p[1] - 1, +p[2]);
   }
 
+  function demoEntries(y) {
+    function k(m, d) { return FD.dateKey(new Date(y, m - 1, d)); }
+    var list = [
+      { title: 'Hiihtoloma', type: 'loma', shade: 'perus', start: k(2, 22), end: k(2, 28) },
+      { title: 'Lissabon', type: 'matka', shade: 'perus', start: k(4, 14), end: k(4, 18) },
+      { title: 'Vanhempainvapaa', type: 'vanhempainvapaa', shade: 'vaalea', start: k(5, 3), end: k(6, 11) },
+      { title: 'Kesäloma', type: 'loma', shade: 'perus', start: k(7, 5), end: k(7, 30) },
+      { title: 'Häät', type: 'juhla', shade: 'perus', start: k(8, 15), end: k(8, 15) },
+      { title: 'Tukholma', type: 'tyo', shade: 'perus', start: k(10, 6), end: k(10, 8) },
+      { title: 'Syyslomamatka', type: 'matka', shade: 'syva', start: k(10, 19), end: k(10, 23) },
+      { title: 'Remontti', type: 'muu', shade: 'perus', start: k(11, 2), end: k(11, 13) },
+      { title: 'Joululoma', type: 'loma', shade: 'vaalea', start: k(12, 21), end: k(12, 31) },
+      { title: 'Treeni', type: 'treeni', shade: 'perus', start: k(7, 14), end: k(7, 14) }
+    ];
+    // Treenit tiistaisin ja torstaisin maalis- ja syyskuussa
+    [2, 8].forEach(function (m) {
+      for (var d = 1; d <= 31; d++) {
+        var date = new Date(y, m, d);
+        if (date.getMonth() !== m) break;
+        if (date.getDay() === 2 || date.getDay() === 4) {
+          list.push({ title: 'Treeni', type: 'treeni', shade: 'perus', start: FD.dateKey(date), end: FD.dateKey(date) });
+        }
+      }
+    });
+    return list;
+  }
+
   // ---------- Piirto ----------
 
   function render() {
     closePopover();
     yearTitle.textContent = state.year;
-    state.special = Cal.render(grid, state.year, today);
+    var entries = DEMO ? demoEntries(state.year) : [];
+    var result = Cal.render(grid, state.year, today, entries);
+    state.special = result.special;
+    state.byDay = result.byDay;
     localStorage.setItem('vk.year', String(state.year));
     updateProgress();
   }
@@ -68,12 +103,17 @@
     closePopover();
     var date = parseKey(cell.dataset.date);
     var items = state.special[cell.dataset.date] || [];
+    var entries = state.byDay[cell.dataset.date] || [];
 
     var html = '<h2>' + Cal.describeDate(date) + '</h2>' +
       '<div class="meta">Viikko ' + FD.isoWeek(date) + daysFromToday(date) + '</div>';
 
-    if (items.length) {
-      html += '<ul>' + items.map(function (it) {
+    if (items.length || entries.length) {
+      html += '<ul>' + entries.map(function (e) {
+        return '<li><span class="mark" style="background:' + Cal.entryColor(e) + '"></span><div>' +
+          escapeHtml(e.title) + '<small>' + escapeHtml(Palette.getType(e.type).name) + ' · ' +
+          Cal.describeRange(e) + '</small></div></li>';
+      }).join('') + items.map(function (it) {
         return '<li><span class="mark mark-' + it.type + '"></span><div>' + escapeHtml(it.name) +
           '<small>' + escapeHtml(it.note || TYPE_LABELS[it.type]) + '</small></div></li>';
       }).join('') + '</ul>';

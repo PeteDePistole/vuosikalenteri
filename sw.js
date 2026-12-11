@@ -1,10 +1,11 @@
 // Service worker: verkko ensin, välimuisti varalla (toimii myös ilman yhteyttä).
-var CACHE = 'vuosikalenteri-v1';
+var CACHE = 'vuosikalenteri-v2';
 var ASSETS = [
   './',
   'index.html',
   'css/styles.css',
   'js/finnish-days.js',
+  'js/palette.js',
   'js/calendar.js',
   'js/app.js',
   'manifest.webmanifest',

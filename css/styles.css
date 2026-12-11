@@ -13,16 +13,14 @@
   --ink-faint: #B9B3A9;
   --line: rgba(63, 61, 58, 0.08);
 
-  /* Vuodenajat */
-  --winter: #C9D6E3;
-  --spring: #D4E2C4;
-  --summer: #F2DDB0;
-  --autumn: #E0B9A0;
+  /* Päivät */
+  --day: rgba(255, 255, 255, 0.8);
+  --weekend: #ECE8E1;
 
-  /* Merkityt päivät */
-  --holiday: #B4664A;   /* terrakotta */
-  --flag: #6C8BA8;      /* usvansininen */
-  --theme: #A8987A;     /* kaura */
+  /* Merkityt päivät: vain teksti ja harmaat pisteet, jotta värit jäävät omille merkinnöille */
+  --holiday: #2E2C29;
+  --flag: #9A948A;
+  --theme: #B3AEA5;
   --today: #3F3D3A;
 
   /* Mitoitus */
@@ -161,6 +159,7 @@ button {
 .mark-holiday { background: var(--holiday); }
 .mark-flag { background: var(--flag); }
 .mark-theme { border: 1.5px solid var(--theme); }
+.legend-holiday { color: var(--holiday); font-weight: 700; }
 
 .pill-btn {
   padding: clamp(5px, 0.8vh, 8px) clamp(10px, 1.6vw, 16px);
@@ -219,47 +218,90 @@ button {
   flex: 1;
   min-height: 0;
   padding: var(--gap);
-  border-radius: var(--radius-row);
-  background: linear-gradient(90deg,
-      color-mix(in oklab, var(--tint-a) 55%, var(--bg)),
-      color-mix(in oklab, var(--tint-b) 55%, var(--bg)));
+  grid-template-rows: 100%;
 }
 
 .month-label {
+  grid-row: 1;
+  grid-column: 1;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: 0.6em;
+  align-items: center;
+  padding-left: 0.4em;
   font-family: var(--serif);
   font-size: var(--fs-label);
   line-height: 1.1;
-}
-.month-label small {
-  font-family: var(--sans);
-  font-size: var(--fs-small);
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 .month-row.is-current .month-label { font-weight: 600; }
+.month-row.is-current .month-label::after {
+  content: '';
+  width: 0.3em;
+  height: 0.3em;
+  margin-left: 0.35em;
+  border-radius: 50%;
+  background: var(--ink);
+}
 
 .day {
+  grid-row: 1;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-day);
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--day);
   font-size: var(--fs-day);
   color: var(--ink);
   transition: transform 0.15s, background 0.2s;
 }
 .day:active { transform: scale(0.92); }
-.day.weekend { background: rgba(255, 255, 255, 0.18); color: var(--ink-soft); }
+.day.weekend { background: var(--weekend); color: var(--ink-soft); }
 .day.is-past { opacity: 0.5; }
 .day.empty { background: none; pointer-events: none; }
 
+/* Pyhäpäivät: tumma lihavoitu teksti, ei taustaväriä */
 .day.holiday,
-.day.eve { color: var(--holiday); font-weight: 600; }
-.day.holiday { background: color-mix(in oklab, var(--holiday) 14%, white 50%); }
+.day.eve { color: var(--holiday); font-weight: 700; }
+
+/* ---------- Omat merkinnät ---------- */
+
+.day.has-entry { background: var(--c1); color: var(--ink); }
+.day.has-entry.split {
+  background: linear-gradient(to bottom, var(--c1) 0 50%, var(--c2) 50% 100%);
+}
+/* Peräkkäiset päivät yhdistyvät yhtenäiseksi palkiksi */
+.day.join-right {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-right: calc(-1 * var(--gap));
+}
+.day.join-left {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+/* Pitkissä jaksoissa nimi kulkee palkin yläreunassa ja viikonpäivät näkyvät sen alla */
+.day.under-label {
+  align-items: flex-end;
+  padding-bottom: 0.35em;
+}
+.day.under-label::before { content: none; }
+.day.under-label .dots { bottom: 0.12em; }
+
+.entry-label {
+  grid-row: 1;
+  z-index: 1;
+  align-self: start;
+  padding: 0.3em 0.5em 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--ink) 90%, black);
+  pointer-events: none;
+}
+.entry-label.is-past { opacity: 0.5; }
 
 .day.monday::before {
   content: attr(data-week);
@@ -288,20 +330,25 @@ button {
   border-radius: 50%;
 }
 .dot.flag { background: var(--flag); }
-.dot.holiday, .dot.eve { background: var(--holiday); }
 .dot.theme { box-shadow: inset 0 0 0 1px var(--theme); }
 
 .day.today {
-  box-shadow: inset 0 0 0 1.5px var(--today);
-  background: var(--surface);
+  outline: 1.5px solid var(--today);
+  outline-offset: -1.5px;
   font-weight: 700;
   opacity: 1;
+  z-index: 2;
 }
-.day.is-selected { background: var(--surface); box-shadow: 0 2px 8px rgba(63, 61, 58, 0.18); }
+.day.today:not(.has-entry) { background: var(--surface); }
+.day.is-selected {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  z-index: 3;
+}
 .day.flash { animation: flash 1.2s ease; }
 @keyframes flash {
   0%, 100% { transform: scale(1); }
-  30% { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(63, 61, 58, 0.15); }
+  30% { transform: scale(1.35); }
 }
 
 /* ---------- Päivän tiedot ---------- */
