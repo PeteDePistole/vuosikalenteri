@@ -257,12 +257,12 @@ button {
   transition: transform 0.15s, background 0.2s;
 }
 .day:active { transform: scale(0.92); }
-.day.weekend { background: var(--weekend); color: var(--ink-soft); }
+.day.weekend { background: var(--weekend); color: var(--ink-soft); font-weight: 700; }
 .day.is-past { opacity: 0.5; }
 .day.empty { background: none; pointer-events: none; }
 
-/* Pyhäpäivät: sama tausta kuin viikonlopulla, ei lihavointia. Aatot lihavoituina. */
-.day.holiday { background: var(--weekend); color: var(--ink-soft); }
+/* Pyhäpäivät: sama tausta ja lihavointi kuin viikonlopulla. Aatot lihavoituina. */
+.day.holiday { background: var(--weekend); color: var(--ink-soft); font-weight: 700; }
 .day.eve { color: var(--holiday); font-weight: 700; }
 
 /* ---------- Omat merkinnät ---------- */
