@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Vuosi">
+  <meta name="theme-color" content="#F6F4F0">
+  <title>Vuosikalenteri</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="year-nav">
+        <button class="icon-btn" id="prevYear" aria-label="Edellinen vuosi">&#8249;</button>
+        <h1 id="yearTitle" class="year-title">2027</h1>
+        <button class="icon-btn" id="nextYear" aria-label="Seuraava vuosi">&#8250;</button>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Näkymä">
+        <button class="tab is-active" role="tab" aria-selected="true" data-view="calendar">Kalenteri</button>
+        <button class="tab" role="tab" aria-selected="false" data-view="goals">Tavoitteet</button>
+      </nav>
+
+      <div class="topbar-right">
+        <ul class="legend" aria-label="Selitteet">
+          <li><span class="mark mark-holiday"></span>Pyhäpäivä</li>
+          <li><span class="mark mark-flag"></span>Liputus</li>
+          <li><span class="mark mark-theme"></span>Teemapäivä</li>
+        </ul>
+        <button class="pill-btn" id="todayBtn">Tänään</button>
+      </div>
+    </header>
+
+    <div class="year-progress" id="yearProgress" aria-hidden="true"><span></span></div>
+
+    <main id="calendarView" class="view">
+      <div class="year-grid" id="yearGrid"></div>
+    </main>
+
+    <main id="goalsView" class="view view-goals" hidden>
+      <div class="placeholder">
+        <p class="placeholder-title">Vuoden tavoitteet</p>
+        <p>Tavoitteet ja niiden seuranta tulevat tähän myöhemmässä vaiheessa.</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="popover" id="dayPopover" role="dialog" aria-live="polite" hidden></div>
+
+  <div class="rotate-hint" aria-hidden="true">
+    <div>
+      <div class="rotate-icon">&#10227;</div>
+      <p>Käännä puhelin vaakaan</p>
+    </div>
+  </div>
+
+  <script src="js/finnish-days.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
