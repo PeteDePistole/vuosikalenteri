@@ -842,7 +842,7 @@ button.mv-item:active { background: var(--bg); }
 .goal-card.flash-soft { animation: flash-soft 0.9s ease; }
 
 .goal-open {
-  flex: 1;
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -940,6 +940,116 @@ button.mv-item:active { background: var(--bg); }
 .goal-check:active span { transform: scale(0.9); }
 .goal-card:has(.goal-check) .goal-title { padding-right: 34px; }
 .goal-card.is-done .goal-title { color: var(--ink-soft); }
+
+/* Välietapit palkissa: pieni lovi; täytetty kun saavutettu, punertava kun jäi saavuttamatta */
+.goal-tick {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--gc);
+}
+.goal-tick.is-saavutettu,
+.goal-tick.is-myohassa { background: var(--gc); border-color: var(--surface); }
+.goal-tick.is-ohi { border-color: var(--warn); }
+.is-warn { color: var(--warn); }
+
+/* Kertaluontoisen välivaiheet kortissa */
+.step-list { list-style: none; margin: -4px 0 0; padding: 0 8px 10px; }
+.step-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+}
+.step-item:active { background: var(--bg); }
+.step-box {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid var(--gc);
+}
+.step-item.is-done .step-box {
+  background: var(--gc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%233F3D3A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+.step-item.is-done .step-name { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--ink-faint); }
+.step-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step-date { flex: none; font-size: 11.5px; color: var(--ink-soft); }
+
+/* Toistuva tapa: viikon kuittauspallot ja vuoden jaksonauha */
+.habit-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  padding: 0 14px;
+}
+.habit-day {
+  aspect-ratio: 1;
+  max-height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gc);
+  font-size: 11px;
+  color: var(--ink-soft);
+  transition: background 0.15s, transform 0.1s;
+}
+.habit-day.is-on { background: var(--gc); color: var(--ink); font-weight: 600; }
+.habit-day.is-today { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--ink-faint); }
+.habit-day:disabled { border-color: var(--line); color: var(--ink-faint); cursor: default; }
+.habit-day:not(:disabled):active { transform: scale(0.9); }
+
+.habit-strip {
+  display: flex;
+  gap: 1.5px;
+  margin: 10px 14px 0;
+  height: 8px;
+}
+.habit-strip.is-months { gap: 3px; }
+.habit-cell {
+  flex: 1;
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--gc-soft) var(--fill, 0%), var(--bg) 0);
+}
+.habit-cell.is-ok { background: var(--gc); }
+.habit-cell.is-ohi { background: linear-gradient(to top, var(--gc-soft) var(--fill, 0%), color-mix(in oklch, var(--warn) 14%, var(--bg)) 0); }
+.habit-cell.is-kesken { outline: 1px solid var(--ink-faint); outline-offset: 0.5px; }
+.habit-cell.is-tuleva { background: var(--bg); opacity: 0.6; }
+.habit-meta { padding: 6px 14px 12px; }
+
+/* Muokkaimen lisät vaihetta 5 varten */
+.segment.segment-3 { grid-template-columns: repeat(3, 1fr); }
+.segment.segment-3 button { padding-left: 2px; padding-right: 2px; }
+.sheet select {
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 9px 8px;
+  width: 100%;
+  outline: none;
+}
+.block-head { display: flex; justify-content: space-between; align-items: center; }
+.block-actions { display: flex; gap: 12px; }
+.step-edit li { gap: 6px; padding: 4px 4px 4px 6px; }
+.step-edit .step-input {
+  min-width: 0;
+  padding: 5px 7px;
+  font-size: 14px;
+  border-radius: 7px;
+  background: var(--surface);
+}
+.step-edit .step-input[data-field="title"],
+.step-edit .step-amount { flex: 1; }
+.step-edit .step-date { flex: none; width: 128px; }
 
 /* Muokkausikkunan lisät */
 .segment {

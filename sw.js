@@ -1,5 +1,5 @@
 // Service worker: verkko ensin, välimuisti varalla (toimii myös ilman yhteyttä).
-var CACHE = 'vuosikalenteri-v14';
+var CACHE = 'vuosikalenteri-v15';
 var ASSETS = [
   './',
   'index.html',

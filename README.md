@@ -14,6 +14,8 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 - Päällekkäiset merkinnät viistoraitoina, kaikkien nimet näkyvissä
 - Kuukausinäkymä: napauta kuukauden nimeä. Viikot riveinä, merkinnät koko nimellä ja sivupaneelissa kuukauden merkinnät ja merkkipäivät. Nuolet vaihtavat kuukautta, "Vuosi" tai Esc palaa vuosinäkymään
 - Tavoitteet-välilehti: määrälliset tavoitteet (esim. 500 km) kirjauksineen ja kertaluontoiset tavoitteet määräpäivineen. Etenemispalkin pystyviiva näyttää, missä tahdin mukaan pitäisi olla; kortti kertoo, oletko edellä vai jäljessä ja paljonko viikossa tarvitaan
+- Välietapit: määrälliselle tavoitteelle päivämäärä + määrä (näkyvät palkissa pisteinä, "Tasaiset" jakaa tavoitteen neljään osaan), kertaluontoiselle välivaiheet tarkistuslistana kortissa. Kun kaikki välivaiheet on kuitattu, tavoite merkitään valmiiksi
+- Toistuvat tavat, esim. sali 3 × viikossa tai soitto 2 × kuukaudessa: kuluvan viikon päivät kuitataan kortin palloista, vuoden jaksot näkyvät nauhana, ja kortti kertoo putken ja onnistuneiden viikkojen osuuden
 - Tiedot tallentuvat vain laitteelle
 
 ## Kehitysvaiheet
@@ -22,7 +24,7 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 2. Merkinnät (päivät ja jaksot, värit) ✅
 3. Kuukauden tarkennus ja vuoden vaihto ✅
 4. Tavoitteet: määrälliset ja kertaluontoiset ✅
-5. Tavoitteet: välietapit ja toistuvat tavat
+5. Tavoitteet: välietapit ja toistuvat tavat ✅
 6. Varmuuskopiointi ja julkaisu GitHub Pagesiin
 7. Kalenterin tuonti (.ics)
 
