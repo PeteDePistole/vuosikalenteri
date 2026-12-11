@@ -264,6 +264,8 @@ button {
 /* Pyhäpäivät: sama tausta ja lihavointi kuin viikonlopulla. Aatot lihavoituina. */
 .day.holiday { background: var(--weekend); color: var(--ink-soft); font-weight: 700; }
 .day.eve { color: var(--holiday); font-weight: 700; }
+/* Viikonloppuun osuva aatto noudattaa viikonlopun väriä */
+.day.weekend.eve:not(.has-entry) { color: var(--ink-soft); }
 
 /* ---------- Omat merkinnät ---------- */
 
