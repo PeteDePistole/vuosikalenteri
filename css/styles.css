@@ -261,8 +261,8 @@ button {
 .day.is-past { opacity: 0.5; }
 .day.empty { background: none; pointer-events: none; }
 
-/* Pyhäpäivät: tumma lihavoitu teksti, ei taustaväriä */
-.day.holiday,
+/* Pyhäpäivät: sama tausta kuin viikonlopulla, ei lihavointia. Aatot lihavoituina. */
+.day.holiday { background: var(--weekend); color: var(--ink-soft); }
 .day.eve { color: var(--holiday); font-weight: 700; }
 
 /* ---------- Omat merkinnät ---------- */
@@ -271,7 +271,7 @@ button {
 .day.has-entry { background: transparent; color: var(--ink); z-index: 1; }
 
 .entry-bar {
-  --stripe: 6px;
+  --stripe: 9px;
   grid-row: 1;
   z-index: 0;
   border-radius: var(--radius-day);
