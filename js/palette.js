@@ -20,6 +20,20 @@
     }
   };
 
+  // Tumma teema: sama kartta tummempana, jotta vaalea teksti erottuu
+  var MAP_DARK = {
+    chroma: 0.055,
+    shades: {
+      vaalea: { l: 0.35, c: 0.8 },
+      perus:  { l: 0.42, c: 1 },
+      syva:   { l: 0.50, c: 1.15 }
+    }
+  };
+
+  function currentMap() {
+    return document.documentElement.dataset.theme === 'dark' ? MAP_DARK : MAP;
+  }
+
   // Kymmenen värivaihtoehtoa samasta kartasta
   var COLORS = [
     { id: 'ruusu',     name: 'Ruusu',     hue: 10 },
@@ -71,8 +85,9 @@
 
   function colorValue(colorId, shadeId) {
     var col = getColor(colorId);
-    var s = MAP.shades[shadeId] || MAP.shades.perus;
-    var c = (col.neutral ? MAP.chroma * 0.3 : MAP.chroma) * s.c;
+    var map = currentMap();
+    var s = map.shades[shadeId] || map.shades.perus;
+    var c = (col.neutral ? map.chroma * 0.3 : map.chroma) * s.c;
     return 'oklch(' + s.l + ' ' + c.toFixed(3) + ' ' + col.hue + ')';
   }
 
@@ -97,6 +112,8 @@
     colorValue: colorValue,
     color: color,
     setTypeColor: setTypeColor,
-    onChange: function (fn) { listeners.push(fn); }
+    onChange: function (fn) { listeners.push(fn); },
+    // Teeman vaihtuessa kaikki värit piirretään uudelleen
+    refresh: function () { listeners.forEach(function (fn) { fn(); }); }
   };
 })(window);

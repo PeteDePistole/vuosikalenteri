@@ -5,7 +5,8 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 ## Ominaisuudet
 
 - Koko vuosi yhdellä näytöllä: kuukaudet riveinä, päivät 1–31 sarakkeina
-- Murretut pastellisävyt neutraalilla luonnonvalkoisella pohjalla
+- Tumma teema oletuksena; vaalean teeman voi valita ⋯-valikon asetuksista (valinta säilyy laitteella)
+- Murretut pastellisävyt neutraalilla pohjalla (vaaleassa teemassa luonnonvalkoinen)
 - Suomalaiset pyhäpäivät (punainen piste, myös juhannus- ja jouluaatto), liputuspäivät ja teemapäivät; liikkuvat juhlat lasketaan automaattisesti
 - ISO-viikkonumerot, kuluvan päivän korostus ja vuoden edistyminen
 - Päivän tiedot napauttamalla
@@ -17,7 +18,7 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 - Välietapit: määrälliselle tavoitteelle päivämäärä + määrä (näkyvät palkissa pisteinä, "Tasaiset" jakaa tavoitteen neljään osaan), kertaluontoiselle välivaiheet tarkistuslistana kortissa. Kun kaikki välivaiheet on kuitattu, tavoite merkitään valmiiksi
 - Toistuvat tavat, esim. sali 3 × viikossa tai soitto 2 × kuukaudessa: kuluvan viikon päivät kuitataan kortin palloista, vuoden jaksot näkyvät nauhana, ja kortti kertoo putken ja onnistuneiden viikkojen osuuden
 - Varmuuskopio: yläkulman ⋯-valikosta tiedot tallentuvat tiedostoon (puhelimessa jakovalikon kautta esim. iCloud Driveen) ja palautuvat tiedostosta. Palautuksen voi kumota. Punainen piste muistuttaa, jos varmuuskopiota ei ole tai se on yli 30 päivää vanha
-- Kalenterin tuonti (.ics): ⋯-valikosta "Tuo kalenteri". Valitse vuosi, tuotavat tapahtumat (koko päivän, kellonaikaan sidotut, viikoittain toistuvat) ja merkintöjen tyyppi; esikatselu näyttää, mitä tulee. Toistuvat tapahtumat (esim. syntymäpäivät) puretaan valitulle vuodelle, jo tuodut ohitetaan, ja viimeisimmän tuonnin voi kumota
+- Kalenterin tuonti (.ics): ⋯-valikon asetuksista "Tuo kalenteri". Valitse vuosi, tuotavat tapahtumat (koko päivän, kellonaikaan sidotut, viikoittain toistuvat) ja merkintöjen tyyppi; esikatselu näyttää, mitä tulee. Toistuvat tapahtumat (esim. syntymäpäivät) puretaan valitulle vuodelle, jo tuodut ohitetaan, ja viimeisimmän tuonnin voi kumota
 - Tiedot tallentuvat vain laitteelle
 
 ## Kehitysvaiheet
@@ -47,6 +48,7 @@ index.html            sivun rakenne
 css/styles.css        ulkoasu ja värit
 js/finnish-days.js    pyhä-, liputus- ja teemapäivät, viikkonumerot
 js/palette.js         merkintätyypit ja värikartta
+js/theme.js           tumma / vaalea teema
 js/calendar.js        vuosinäkymän piirto
 js/month.js           kuukausinäkymän piirto
 js/store.js           merkintöjen tallennus laitteelle

@@ -7,7 +7,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Vuosi">
-  <meta name="theme-color" content="#F6F4F0">
+  <meta name="theme-color" content="#1A1917">
+  <script>
+    // Teema ennen piirtoa, ettei sivu välähdä väärällä teemalla (oletus tumma)
+    document.documentElement.dataset.theme = localStorage.getItem("vk.theme") === "light" ? "light" : "dark";
+  </script>
   <title>Vuosikalenteri</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/favicon-64.png" type="image/png" sizes="64x64">
@@ -37,7 +41,7 @@
           <li><span class="mark mark-theme"></span>Teemapäivä</li>
         </ul>
         <button class="pill-btn" id="todayBtn">Tänään</button>
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Tiedot ja varmuuskopio">&#8943;<span class="menu-dot" hidden></span></button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Asetukset">&#8943;<span class="menu-dot" hidden></span></button>
       </div>
     </header>
 
@@ -91,10 +95,18 @@
     <div class="sheet sheet-small" id="dataSheet" role="dialog" aria-labelledby="dataTitle">
       <div class="sheet-head">
         <span></span>
-        <h2 id="dataTitle">Tiedot</h2>
+        <h2 id="dataTitle">Asetukset</h2>
         <button type="button" class="text-btn is-strong" data-action="close">Valmis</button>
       </div>
       <div class="sheet-body single data-body">
+        <div class="theme-row">
+          <span class="field-label">Teema</span>
+          <div class="segment" id="themeSeg" role="radiogroup" aria-label="Teema">
+            <button type="button" data-theme-choice="dark" role="radio">Tumma</button>
+            <button type="button" data-theme-choice="light" role="radio">Vaalea</button>
+          </div>
+        </div>
+        <div class="data-sep"></div>
         <p class="data-lead">Merkinnät ja tavoitteet ovat vain tällä laitteella. Tallenna varmuuskopio säännöllisesti, esimerkiksi iCloud Driveen, niin tiedot säilyvät, vaikka puhelin vaihtuisi.</p>
         <div class="data-status" id="dataStatus"></div>
         <button type="button" class="data-btn is-primary" data-action="export">Tallenna varmuuskopio</button>
@@ -120,6 +132,7 @@
 
   <script src="js/finnish-days.js"></script>
   <script src="js/palette.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/month.js"></script>
   <script src="js/store.js"></script>
