@@ -29,7 +29,7 @@
   function normalize(e) {
     var start = e.start, end = e.end || e.start;
     if (end < start) { var t = start; start = end; end = t; }
-    return {
+    var out = {
       id: e.id || newId(),
       title: String(e.title || '').trim(),
       type: e.type || 'muu',
@@ -38,6 +38,8 @@
       end: end,
       note: String(e.note || '').trim()
     };
+    if (e.ics) out.ics = String(e.ics); // tuontitunniste (.ics), estää kaksoiskappaleet
+    return out;
   }
 
   global.EntryStore = {
@@ -55,6 +57,19 @@
     },
     remove: function (id) {
       entries = entries.filter(function (x) { return x.id !== id; });
+      persist();
+    },
+    // Usea merkintä kerralla (tuonti); palauttaa tallennetut
+    addMany: function (list) {
+      var saved = list.map(normalize);
+      entries = entries.concat(saved);
+      persist();
+      return saved;
+    },
+    removeMany: function (ids) {
+      var set = {};
+      ids.forEach(function (id) { set[id] = true; });
+      entries = entries.filter(function (x) { return !set[x.id]; });
       persist();
     }
   };

@@ -93,6 +93,15 @@ button {
   gap: 0.4vw;
 }
 
+.app-logo {
+  flex: none;
+  width: auto;
+  height: clamp(24px, 3.6vw, 34px);
+  margin-right: 0.4vw;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 .year-title {
   margin: 0;
   font-family: var(--serif);
@@ -1138,3 +1147,48 @@ button.mv-item:active { background: var(--bg); }
   }
   .rotate-icon { font-size: 44px; color: var(--ink-soft); }
 }
+
+/* ---------- Kalenterin tuonti (.ics) ---------- */
+
+.data-sep { height: 1px; margin: 4px 0; background: var(--line); }
+.ics-body .sheet-col { gap: 12px; }
+.text-btn:disabled { opacity: 0.35; }
+
+.ics-groups { display: flex; flex-direction: column; gap: 4px; }
+.ics-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13.5px;
+}
+.ics-opt.is-empty { opacity: 0.45; }
+.sheet .ics-opt input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.ics-opt span:nth-of-type(1) { flex: 1; }
+.ics-count { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+
+.ics-type { align-items: center; padding-left: 9px; }
+.ics-type .type-name { padding-left: 8px; }
+
+.ics-preview {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.ics-preview li { display: flex; gap: 10px; padding: 6px 11px; border-top: 1px solid var(--line); }
+.ics-preview li:first-child { border-top: 0; }
+.ics-date { flex: none; min-width: 5.5em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.ics-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ics-more { color: var(--ink-soft); }

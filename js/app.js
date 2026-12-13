@@ -372,7 +372,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (Editor.isOpen() || Goals.isOpen() || window.Backup.isOpen()) return;
+    if (Editor.isOpen() || Goals.isOpen() || window.Backup.isOpen() || window.IcsImport.isOpen()) return;
     if (e.key === 'Escape') {
       if (!popover.hidden) closePopover();
       else if (state.month !== null && state.tab === 'calendar') closeMonth();
@@ -405,6 +405,14 @@
 
   // Tyypin värin vaihto päivittää kalenterin heti taustalla
   Palette.onChange(function () { render(); });
+
+  // Tiedot muuttuivat muualla (esim. .ics-tuonti): näytä haluttu vuosi kalenterissa
+  window.addEventListener('vk:data', function (e) {
+    var d = e.detail || {};
+    if (d.year) { state.year = d.year; state.month = null; }
+    if (d.tab) { state.tab = d.tab; localStorage.setItem('vk.tab', d.tab); }
+    render();
+  });
 
   Goals.setup(goalsHost, function () {
     return { year: state.year, todayKey: FD.dateKey(today) };

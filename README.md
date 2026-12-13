@@ -17,6 +17,7 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 - Välietapit: määrälliselle tavoitteelle päivämäärä + määrä (näkyvät palkissa pisteinä, "Tasaiset" jakaa tavoitteen neljään osaan), kertaluontoiselle välivaiheet tarkistuslistana kortissa. Kun kaikki välivaiheet on kuitattu, tavoite merkitään valmiiksi
 - Toistuvat tavat, esim. sali 3 × viikossa tai soitto 2 × kuukaudessa: kuluvan viikon päivät kuitataan kortin palloista, vuoden jaksot näkyvät nauhana, ja kortti kertoo putken ja onnistuneiden viikkojen osuuden
 - Varmuuskopio: yläkulman ⋯-valikosta tiedot tallentuvat tiedostoon (puhelimessa jakovalikon kautta esim. iCloud Driveen) ja palautuvat tiedostosta. Palautuksen voi kumota. Punainen piste muistuttaa, jos varmuuskopiota ei ole tai se on yli 30 päivää vanha
+- Kalenterin tuonti (.ics): ⋯-valikosta "Tuo kalenteri". Valitse vuosi, tuotavat tapahtumat (koko päivän, kellonaikaan sidotut, viikoittain toistuvat) ja merkintöjen tyyppi; esikatselu näyttää, mitä tulee. Toistuvat tapahtumat (esim. syntymäpäivät) puretaan valitulle vuodelle, jo tuodut ohitetaan, ja viimeisimmän tuonnin voi kumota
 - Tiedot tallentuvat vain laitteelle
 
 ## Kehitysvaiheet
@@ -27,7 +28,7 @@ Visuaalinen vuosikalenteri iPhone Duon 7,6″ sisänäytölle vaakasuuntaan. Tot
 4. Tavoitteet: määrälliset ja kertaluontoiset ✅
 5. Tavoitteet: välietapit ja toistuvat tavat ✅
 6. Varmuuskopiointi ja julkaisu GitHub Pagesiin ✅
-7. Kalenterin tuonti (.ics)
+7. Kalenterin tuonti (.ics) ✅
 
 ## Kehitys paikallisesti
 
@@ -53,9 +54,12 @@ js/editor.js          merkinnän muokkausikkuna
 js/goals.js           tavoitteiden tallennus ja tahdin laskenta
 js/goals-view.js      tavoitevälilehti, tavoitteen muokkaus ja kirjaus
 js/backup.js          varmuuskopion tallennus ja palautus
+js/ics.js             .ics-tiedoston luku ja toistojen purku
+js/ics-import.js      kalenterin tuontinäkymä
 js/app.js             tila ja tapahtumat
 sw.js                 offline-tuki
 manifest.webmanifest  kotinäyttöasennus
+icons/                sovelluskuvakkeet ja pöllölogo
 ```
 
 ## Julkaisu ja asennus puhelimeen
